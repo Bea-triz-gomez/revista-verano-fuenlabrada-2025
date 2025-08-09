@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Revista Digital Ciudad Viva del Ayuntamiento de Fuenlabrada, con información sobre eventos, actividades y noticias locales." />
+    <meta name="keywords" content="Fuenlabrada, revista digital, eventos, actividades, cultura, deportes, cine, familia, circo" />
+    <meta name="author" content="Ayuntamiento de Fuenlabrada" />
+    <title>Revista Digital Ciudad Viva</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --primary-blue: #4682B4;
+        --light-blue: #6A9BCF;
+        --sky-blue: #87CEEB;
+        --pale-blue: #ADD8E6;
+        --slate-blue: #B0C4DE;
+      }
+
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #000;
+        color: #fff;
+        margin: 0;
+        overflow-x: hidden;
+      }
+
+      /* Frosted glass effect for pages with background images */
+      .page[style*="background: url"]::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: inherit;
+        filter: blur(1px) brightness(0.9);
+        z-index: 1;
+        transform: scale(1);
+      }
+
+      .page > * {
+        position: relative;
+        z-index: 2;
+      }
+
+      @keyframes fade {
+        0%, 100% { opacity: 0; }
+        8%, 30% { opacity: 1; }
+      }
+
+      @keyframes float {
+        0% { transform: translate(0, 0) rotate(0deg); }
+        25% { transform: translate(50px, -20px) rotate(5deg); }
+        50% { transform: translate(0, 0) rotate(0deg); }
+        75% { transform: translate(-50px, 20px) rotate(-5deg); }
+        100% { transform: translate(0, 0) rotate(0deg); }
+      }
+
+      .slide {
+       position: absolute;
+       top: 0;
+       left: 0;
+       width: 100vw;
+       height: 100vh;
+       object-fit: cover;
+       opacity: 0;
+       animation: fade 18s infinite;
+        }
+
+
+      .slide:nth-child(1) { animation-delay: 0s; }
+      .slide:nth-child(2) { animation-delay: 6s; }
+      .slide:nth-child(3) { animation-delay: 12s; }
+
+      .page {
+        scroll-snap-align: start;
+        min-width: 100vw;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+        position: relative;
+      }
+
+      .pages-container {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        width: 100vw;
+        height: 100vh;
+        scrollbar-width: none;
+      }
+
+      .pages-container::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-arrow {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 2.25rem;
+        height: 2.25rem;
+        cursor: pointer;
+        z-index: 30;
+        padding: 0.5rem;
+        border-radius: 0%;
+        background-color: rgba(0, 0, 0, 0);
+        transition: background-color 0.3s, transform 0.3s;
+      }
+
+      .nav-arrow:hover, .nav-arrow:focus {
+        background-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-50%) scale(1.1);
+      }
+
+      .arrow-left { left: 0.5rem; }
+      .arrow-right { right: 0.5rem; }
+
+      .index-item, .index-card, .mes, .evento, .persona {
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .index-item:hover, .index-card:hover, .mes:hover, .evento:hover, .persona:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      }
+
+      .metallic-text {
+        font-size: clamp(2.25rem, 5vw, 3rem);
+        font-weight: 900;
+        color: #d1d5db;
+        text-shadow: 0 1px 0 #fff, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 0 10px rgba(255, 255, 255, 0.5);
+        background: linear-gradient(to bottom, #e0e0e0, #a0a0a0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .logo-container {
+        transition: transform 0.3s;
+      }
+
+      .logo-container:hover, .logo-container:focus {
+        transform: scale(1.1);
+      }
+
+      .index-grid {
+        justify-content: center;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+        max-width: 95%;
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 1rem;
+      }
+
+      .index-card {
+        padding: 0.5rem;
+        border-radius: 0;
+        text-align: center;
+        flex: 0 0 auto;
+        min-width: 60px;
+        height: clamp(400px, 80vh, 600px);
+        color: #001a4d;
+        text-decoration: none;
+        font-size: 1rem;
+        font-weight: 800;
+        writing-mode: vertical-lr;
+        text-orientation: upright;
+      }
+
+      .card-fuenlabrada { background-color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+      .card-saludo { background-color: var(--light-blue); border: 2px solid var(--light-blue); }
+      .card-calendario { background-color: var(--sky-blue); border: 2px solid var(--sky-blue); }
+      .card-actividades { background-color: var(--pale-blue); border: 2px solid var(--pale-blue); }
+      .card-familiar { background-color: var(--slate-blue); border: 2px solid var(--slate-blue); }
+      .card-musica { background-color: var(--sky-blue); border: 2px solid var(--sky-blue); }
+      .card-exposiciones { background-color: var(--primary-blue); border: 2px solid var(--primary-blue); }
+      .card-deportes { background-color: var(--light-blue); border: 2px solid var(--light-blue); }
+      .card-juvenil { background-color: var(--sky-blue); border: 2px solid var(--sky-blue); }
+      .card-mayores { background-color: var(--pale-blue); border: 2px solid var(--pale-blue); }
+      .card-cine { background-color: var(--slate-blue); border: 2px solid var(--slate-blue); }
+
+      .event-page {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background-color: #00304E;
+        z-index: 40;
+        padding: 1rem;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .event-page.active {
+        display: flex;
+      }
+
+      .event-content {
+        overflow-y: auto;
+        max-height: 85vh;
+        width: 100%;
+        max-width: 100%;
+        padding: 0.5rem;
+        scrollbar-width: thin;
+        scrollbar-color: #0066cc #004d99;
+      }
+
+      .event-content::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .event-content::-webkit-scrollbar-track {
+        background: linear-gradient(to bottom, #004d99, #00304E);
+        border-radius: 10px;
+      }
+
+      .event-content::-webkit-scrollbar-thumb {
+        background: linear-gradient(to bottom, #0066cc, #003366);
+        border-radius: 10px;
+        border: 2px solid #00304E;
+      }
+
+      .event-content::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(to bottom, #0080ff, #001a4d);
+      }
+
+      .event-item {
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
+        border-left: 4px solid;
+        border-radius: 6px;
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      .family { border-color: #4CAF50; }
+      .music { border-color: #FF0000; }
+      .expos { border-color: #9C27B0; }
+      .sports { border-color: #2196F3; }
+      .youth { border-color: #FF9800; }
+      .seniors { border-color: #9E9E9E; }
+      .cinema { border-color: #000000; }
+
+      .close-button {
+        position: fixed;
+        top: 0.5rem;
+        right: 0.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+        background-color: #FF0000;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.3s;
+      }
+
+      .close-button:hover, .close-button:focus {
+        transform: scale(1.1);
+      }
+
+      .close-button::before, .close-button::after {
+        content: '';
+        position: absolute;
+        width: 0.8rem;
+        height: 2px;
+        background-color: white;
+      }
+
+      .close-button::before { transform: rotate(45deg); }
+      .close-button::after { transform: rotate(-45deg); }
+
+      .floating-image {
+        position: absolute;
+        width: clamp(64px, 10vw, 80px);
+        height: auto;
+        animation: float 10s infinite ease-in-out;
+        z-index: 10;
+        opacity: 0.2;
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        width: 100%;
+        max-width: 1200px;
+        align-items: start;
+      }
+
+      .content-image {
+        width: 100%;
+        height: auto;
+        max-height: 80vh;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .index-button {
+        position: fixed;
+        bottom: 1rem;
+        right: 1rem;
+        z-index: 50;
+        background-color: var(--primary-blue);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.3s;
+      }
+
+      .index-button:hover, .index-button:focus {
+        safari
+        background-color: var (--light-blue);
+        transform: scale(1.05);
+      }
+
+      .index-button[aria-hidden="true"] {
+        display: none;
+      }
+
+      @media (min-width: 640px) {
+        .metallic-text { font-size: clamp(3rem, 6vw, 5rem); }
+        .floating-image { width: clamp(80px, 10vw, 120px); }
+        .page { padding: 2rem; }
+        .index-card { padding: 1rem; min-width: 120px; height: 800px; }
+        .content-grid { grid-template-columns: 1fr 1fr; }
+      }
+
+      @media (max-width: 640px) {
+        .page h1 { font-size: 3.5rem; }
+        .page p { font-size: 1rem; }
+        .index-card { padding: 0.5rem; height: 400px; }
+        .persona img { width: 80px; height: 80px; }
+        .persona h3 { font-size: 1.25rem; }
+        .persona p { font-size: 0.875rem; }
+        .mes, .event-item { padding: 0.5rem; }
+        .mes h3, .event-item h3 { font-size: 1.125rem; }
+        .mes p, .event-item p { font-size: 0.875rem; }
+        .event-page h2 { font-size: 2rem; }
+        .nav-arrow { width: 2rem; height: 2rem; }
+        .nav-arrow svg { width: 1.25rem; height: 1.25rem; }
+        .logo-container img { height: 2.5rem; }
+        .content-image { max-height: 40vh; }
+        .index-button { padding: 0.5rem 1rem; font-size: 0.875rem; }
+      }
+    </style>
+</head>
+<body>
+    <!-- Logo fijo -->
+    <div class="fixed top-4 left-4 z-50 logo-container" role="banner">
+      <a href="https://www.ayto-fuenlabrada.es" target="_blank" aria-label="Visitar el sitio web del Ayuntamiento de Fuenlabrada">
+        <img src="https://i.postimg.cc/66ZTh1Wd/logo-Fuenlabrada.png" alt="Logo del Ayuntamiento de Fuenlabrada" class="h-12" loading="lazy"/>
+      </a>
+    </div>
+
+    <!-- Botón fijo para volver al índice -->
+    <button class="index-button" id="indexButton" aria-hidden="true" onclick="goToIndex()" aria-label="Volver al índice">Volver al Índice</button>
+
+    <!-- Contenedor de páginas -->
+    <div class="pages-container" id="pagesContainer" role="main">
+      <!-- Página 1: Portada con slideshow -->
+      <section class="page relative overflow-hidden" aria-labelledby="portada-title">
+        <div class="absolute inset-0 z-0">
+          <img class="slide" src="https://i.postimg.cc/d19g9YxW/Piscina-municipal.jpg" alt="Piscina municipal de Fuenlabrada" loading="lazy">
+          <img class="slide" src="https://i.postimg.cc/cL4jd26Y/Presidencia-modernizacion-gobierno-abierto-bien.jpg" alt="Presidencia de modernización" loading="lazy">
+          <img class="slide" src="https://i.postimg.cc/QxS4YmSM/transparencia-municipal.jpg" alt="Transparencia municipal" loading="lazy">
+        </div>
+        <div class="absolute inset-0 flex items-center justify-center z-10 p-4 rounded-xl text-center">
+          <div class="bg-gradient-to-br from-white/20 to-blue-500/20 backdrop-blur-md p-4 rounded-xl">
+            <h1 id="portada-title" class="font-bold mb-2 text-white drop-shadow-lg text-6xl sm:text-9xl">Ciudad Viva</h1>
+            <p class="text-lg sm:text-2xl">Revista Digital del Ayuntamiento de Fuenlabrada</p>
+          </div>
+        </div>
+
+<!-- Flecha izquierda -->
+<button id="arrowLeft" class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha -->
+<button id="arrowRight" class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+
+      </section>
+
+      <!-- Página 2: Índice -->
+      <section id="page2" class="page bg-gray-900" aria-labelledby="indice-title">
+        <h2 id="indice-title" class="metallic-text text-center drop-shadow-lg mb-8">Índice</h2>
+        <nav class="index-grid" role="navigation" aria-label="Índice de secciones">
+          <a href="#page3" class="index-card card-fuenlabrada">Fuenlabrada</a>
+          <a href="#page4" class="index-card card-saludo">Saludo institucional</a>
+          <a href="#page5" class="index-card card-calendario">Calendario de eventos</a>
+          <a href="#page7" class="index-card card-actividades">Actividades destacadas</a>
+          <a href="#page8" class="index-card card-familiar">Público Familiar</a>
+          <a href="#page9" class="index-card card-musica">Música</a>
+          <a href="#page10" class="index-card card-exposiciones">Exposiciones</a>
+          <a href="#page11" class="index-card card-deportes">Deportes</a>
+          <a href="#page12" class="index-card card-juvenil">Público Juvenil</a>
+          <a href="#page13" class="index-card card-mayores">Mayores</a>
+          <a href="#page14" class="index-card card-cine">Cine</a>
+        </nav>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 3: Foto del ayuntamiento -->
+      <section id="page3" class="page relative" style="background: url('https://i.postimg.cc/Z5zz1nyt/transparencia-municipal-ayuntamiento.jpg') center/cover no-repeat;" aria-labelledby="fuenlabrada-title">
+        <div class="absolute inset-0 flex items-center justify-center bg-black/40">
+          <p id="fuenlabrada-title" class="metallic-text text-center drop-shadow-lg">
+            Fuenlabrada, <br> ciudad con alma y futuro
+          </p>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 4: Información del alcalde y teniente de alcalde -->
+      <section id="page4" class="page bg-gray-900" aria-labelledby="saludo-title">
+        <h2 id="saludo-title" class="sr-only">Saludo institucional</h2>
+        <div class="content-grid max-w-3xl">
+          <article class="persona bg-white text-black p-4 rounded-xl shadow-lg">
+            <img src="https://i.postimg.cc/3xvJ7tNK/francisco-javier-ayala-ortega-1.jpg" alt="Javier Ayala, Alcalde de Fuenlabrada" class="w-24 h-24 rounded-full mx-auto mb-3 object-cover" loading="lazy">
+            <h3 class="text-xl font-bold text-center">Javier Ayala</h3>
+            <p class="text-center text-gray-600 text-sm">Alcalde de Fuenlabrada</p>
+          </article>
+          <article class="persona bg-white text-black p-4 rounded-xl shadow-lg">
+            <img src="https://i.postimg.cc/bJsqCg7c/12-CRISTINA-MORA-3-M4-A9744.jpg" alt="Cristina Mora, Sexta Teniente de Alcalde" class="w-24 h-24 rounded-full mx-auto mb-3 object-cover" loading="lazy">
+            <h3 class="text-xl font-bold text-center">Cristina Mora</h3>
+            <p class="text-center text-gray-600 text-sm">Sexta Teniente de Alcalde - Área Ciudad Viva</p>
+          </article>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 5: Calendario de eventos -->
+      <section id="page5" class="page bg-gray-900" aria-labelledby="calendario-title">
+        <h2 id="calendario-title" class="metallic-text text-center drop-shadow-lg">Calendario de Eventos</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-4xl">
+          <button class="mes bg-white text-black p-4 rounded-xl shadow-lg" onclick="showEventPage('junio')" aria-label="Ver eventos de Junio">
+            <h3 class="text-xl font-bold text-red-600 mb-3">Junio</h3>
+          </button>
+          <button class="mes bg-white text-black p-4 rounded-xl shadow-lg" onclick="showEventPage('julio')" aria-label="Ver eventos de Julio">
+            <h3 class="text-xl font-bold text-red-600 mb-3">Julio</h3>
+          </button>
+          <button class="mes bg-white text-black p-4 rounded-xl shadow-lg" onclick="showEventPage('agosto')" aria-label="Ver eventos de Agosto">
+            <h3 class="text-xl font-bold text-red-600 mb-3">Agosto</h3>
+          </button>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 7: Actividades destacadas -->
+      <section id="page7" class="page bg-gray-900" aria-labelledby="actividades-title">
+        <h2 id="actividades-title" class="metallic-text text-center drop-shadow-lg">Actividades Destacadas</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Explora las principales actividades disponibles en Fuenlabrada:</p>
+          <ul class="list-none space-y-2">
+            <li><a href="#page8" class="text-blue-300 hover:text-blue-100">Público Familiar</a></li>
+            <li><a href="#page9" class="text-blue-300 hover:text-blue-100">Música</a></li>
+            <li><a href="#page10" class="text-blue-300 hover:text-blue-100">Exposiciones</a></li>
+            <li><a href="#page11" class="text-blue-300 hover:text-blue-100">Deportes</a></li>
+            <li><a href="#page12" class="text-blue-300 hover:text-blue-100">Público Juvenil</a></li>
+            <li><a href="#page13" class="text-blue-300 hover:text-blue-100">Mayores</a></li>
+            <li><a href="#page14" class="text-blue-300 hover:text-blue-100">Cine</a></li>
+          </ul>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 8: Público Familiar -->
+      <section id="page8" class="page relative" style="background: url('https://i.postimg.cc/yNbxHKkk/El-Ayuntamiento-de-Fuenlabrada-pionero-en-aplicar-tecnolog-a-geoespacial-e-inteligencia-artificial-e.jpg') center/cover no-repeat;" aria-labelledby="familiar-title">
+        <h2 id="familiar-title" class="metallic-text text-center drop-shadow-lg">Público Familiar</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Explora actividades diseñadas para toda la familia, con eventos divertidos y educativos en Fuenlabrada.</p>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 9: Música -->
+      <section id="page9" class="page relative" style="background: url('https://i.postimg.cc/rySrT6jp/pacorosco-httpss-mj-run-IYqr-BFvnehk-Nighttime-aerial-view-of-a-c-25e886bd-02d1-463b-8d68-8fecf4f1f36f.png') center/cover no-repeat;" aria-labelledby="musica-title">
+        <h2 id="musica-title" class="metallic-text text-center drop-shadow-lg">Música</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Descubre los mejores conciertos y festivales musicales en Fuenlabrada para todos los gustos.</p>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 10: Exposiciones -->
+      <section id="page10" class="page relative" style="background: url('https://i.postimg.cc/C5QpZMpq/EXPO-TESOROS-DE-EGIPTO-002.jpg') center/cover no-repeat;" aria-labelledby="exposiciones-title">
+        <h2 id="exposiciones-title" class="metallic-text text-center drop-shadow-lg">Exposiciones</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Visita las exposiciones más interesantes y culturales que ofrece Fuenlabrada este año.</p>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 11: Deportes -->
+      <section id="page11" class="page relative" style="background: url('https://i.postimg.cc/hGBWQ36p/Fermi-n-Cacho-Foto-2.jpg') center/cover no-repeat;" aria-labelledby="deportes-title">
+        <h2 id="deportes-title" class="metallic-text text-center drop-shadow-lg">Deportes</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Participa en actividades deportivas y eventos al aire libre para todas las edades.</p>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 12: Público Juvenil -->
+      <section id="page12" class="page relative" style="background: url('https://i.postimg.cc/Zn1DtWhV/20241217-Proyecto-Pla-Yinn-1.jpg') center/cover no-repeat;" aria-labelledby="juvenil-title">
+        <h2 id="juvenil-title" class="metallic-text text-center drop-shadow-lg">Público Juvenil</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Eventos y actividades pensados para los jóvenes de Fuenlabrada.</p>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 13: Mayores -->
+      <section id="page13" class="page relative" style="background: url('https://i.postimg.cc/YCXDMDkv/1-Fiesta-Mayor-2023.jpg') center/cover no-repeat;" aria-labelledby="mayores-title">
+        <h2 id="mayores-title" class="metallic-text text-center drop-shadow-lg">Mayores</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Actividades y programas diseñados para la tercera edad en Fuenlabrada.</p>
+        </div>
+<!-- Flecha izquierda (funciona bien) -->
+<button class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha (¡CORREGIDA!) -->
+<button class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Página 14: Cine -->
+      <section id="page14" class="page relative" style="background: url('https://i.postimg.cc/85rrjc62/pacorosco-open-air-summer-cinema-ar-9151-raw-v-5-1-cc71c247-bf1d-4302-a366-d4d8414755d4-3.png') center/cover no-repeat;" aria-labelledby="cine-title">
+        <h2 id="cine-title" class="metallic-text text-center drop-shadow-lg">Cine</h2>
+        <div class="space-y-4 w-full max-w-3xl text-center">
+          <p>Disfruta de proyecciones al aire libre y cine para todas las edades.</p>
+        </div>
+<!-- Flecha izquierda -->
+<button id="arrowLeft" class="nav-arrow arrow-left" onclick="scrollPage(-1)" aria-label="Página anterior">
+  <img src="https://i.postimg.cc/zvfwkTJw/favicon-32x32.png" alt="Flecha izquierda" class="w-6 h-6" />
+</button>
+
+<!-- Flecha derecha -->
+<button id="arrowRight" class="nav-arrow arrow-right" onclick="scrollPage(1)" aria-label="Página siguiente">
+  <img src="https://i.postimg.cc/sXLxtWY4/favicon-32x32.png" alt="Flecha derecha" class="w-6 h-6" />
+</button>
+      </section>
+
+      <!-- Páginas de eventos -->
+      <section id="eventPageJunio" class="event-page" aria-labelledby="eventos-junio-title">
+        <h2 id="eventos-junio-title" class="text-3xl sm:text-4xl font-bold mb-6">Eventos de Junio</h2>
+        <div class="event-content relative">
+          <button class="close-button" onclick="closeEventPage()" aria-label="Cerrar eventos de Junio"></button>
+          <article class="event-item expos">
+            <h3 class="text-lg font-bold">Paisajes: Anatomía de un Instante</h3>
+            <p>20 Jun - 11 Jul, 9:00-20:30 (L-V), 16:00-20:00 (S), Centro Cultural JMD Loranca, Av. Pablo Iglesias, 17</p>
+            <p>Todos los públicos, entrada libre. Más info: @jmdloranca</p>
+          </article>
+          <article class="event-item expos">
+            <h3 class="text-lg font-bold">Primavera en Verano</h3>
+            <p>23 Jun - 31 Jul, 9:00-20:30 (L-V), 10:00-14:00 (S), Hall JMD Loranca, Pl. Las Artes, 1</p>
+            <p>Todos los públicos, entrada libre. Más info: @jmdloranca</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Boombastic Day. Edition Madrid</h3>
+            <p>27 Jun, 17:30, Nuevo Parque Ferial</p>
+            <p>Público juvenil, entrada desde 10€. Más info: <a href="https://www.boombasticfestival.com" target="_blank" class="text-blue-300">www.boombasticfestival.com</a></p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Rosario, Gipsy Kings y Anclados</h3>
+            <p>28 Jun, 20:20, Nuevo Parque Ferial</p>
+            <p>Todos los públicos, entrada libre</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Desfile Intercultural</h3>
+            <p>29 Jun, 21:00-22:30, Nuevo Parque Ferial</p>
+            <p>Todos los públicos, entrada libre</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="eventPageJulio" class="event-page" aria-labelledby="eventos-julio-title">
+        <h2 id="eventos-julio-title" class="text-3xl sm:text-4xl font-bold mb-6">Eventos de Julio</h2>
+        <div class="event-content relative">
+          <button class="close-button" onclick="closeEventPage()" aria-label="Cerrar eventos de Julio"></button>
+          <article class="event-item sports">
+            <h3 class="text-lg font-bold">Deporte en los Parques</h3>
+            <p>1 Jul - 31 Jul, varios horarios, Parques de Fuenlabrada</p>
+            <p>Todos los públicos, actividad gratuita</p>
+          </article>
+          <article class="event-item seniors">
+            <h3 class="text-lg font-bold">Escuela de Familias y Adolescencia</h3>
+            <p>2, 9, 16, 23 Jul, 20:00-22:00, Parque de la Paz</p>
+            <p>Todos los públicos, inscripción: <a href="mailto:pisa@ayto-fuenlabrada.es" class="text-blue-300">pisa@ayto-fuenlabrada.es</a>, 689 124 865</p>
+          </article>
+          <article class="event-item seniors">
+            <h3 class="text-lg font-bold">Actividades de Julio y Agosto</h3>
+            <p>1 Jul - 31 Ago, varios horarios, Centros Municipales de Mayores</p>
+            <p>Mayores, actividades diversas, inscripción previa</p>
+          </article>
+          <article class="event-item seniors">
+            <h3 class="text-lg font-bold">Centro Juvenil de Orientación para la Salud</h3>
+            <p>3-6 Jul, 20:00, Espacio Joven La Plaza, Pl. de España, 1</p>
+            <p>Todos los públicos, atención L-J 11:30-14:00, V 10:00-14:00 (cita previa)</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Guardiana de Dragones (Dragonkeeper)</h3>
+            <p>4 Jul, 22:30, Parque Derechos Humanos</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">V Festival Internacional de Circo de Fuenlabrada</h3>
+            <p>5 Jul, 18:00-1:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre, trae silla</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Amigos Imaginarios</h3>
+            <p>5 Jul, 22:30, Plaza de España</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Matusalén</h3>
+            <p>5 Jul, 22:30, Gradas Parque Miraflores</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item sports">
+            <h3 class="text-lg font-bold">Piscifascinante</h3>
+            <p>6 Jul, 12:00, Piscinas Municipales Fermín Cacho</p>
+            <p>Todos los públicos, actividad gratuita</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Paula Sánchez</h3>
+            <p>11 Jul, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Pandilla al Rescate</h3>
+            <p>11 Jul, 22:30, Parque Derechos Humanos</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item youth">
+            <h3 class="text-lg font-bold">Summer Pool Party</h3>
+            <p>12 Jul, 21:00, Piscinas Municipales Fermín Cacho</p>
+            <p>Público 18-35 años, entrada 2€, entradas: <a href="https://entradium.com" target="_blank" class="text-blue-300">entradium.com</a></p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Essencia + Lito Camacho</h3>
+            <p>12 Jul, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Digimon Adventure 02: The Beginning</h3>
+            <p>12 Jul, 22:30, Plaza de España</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Familiar: Mini Cantajuegos</h3>
+            <p>13 Jul, 20:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Fiesta de Agua</h3>
+            <p>18 Jul, 18:00, Calle Medicina</p>
+            <p>Público familiar, entrada libre, trae toalla y bañador</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Terapia de Grupo</h3>
+            <p>18 Jul, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Kung Fu Panda 4</h3>
+            <p>18 Jul, 22:30, Plaza de la Concordia</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Tributo a Hombres G con Geiperman + La Millenial</h3>
+            <p>19 Jul, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Gru 4. Mi Villano Favorito</h3>
+            <p>19 Jul, 22:30, Plaza de España</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Familiar: Don Gelati</h3>
+            <p>20 Jul, 20:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Indiana Jones y el Dial del Destino</h3>
+            <p>25 Jul, 22:30, Parque de la Paz</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="eventPageAgosto" class="event-page" aria-labelledby="eventos-agosto-title">
+        <h2 id="eventos-agosto-title" class="text-3xl sm:text-4xl font-bold mb-6">Eventos de Agosto</h2>
+        <div class="event-content relative">
+          <button class="close-button" onclick="closeEventPage()" aria-label="Cerrar eventos de Agosto"></button>
+          <article class="event-item expos">
+            <h3 class="text-lg font-bold">El Mundo Marino</h3>
+            <p>1 Ago - 18 Ago, 18:00, Edificio JMD Loranca</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Huella Sonora</h3>
+            <p>1 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Tributo a Estopa y Melendi con Partiendo la Pana + Kolmena</h3>
+            <p>2 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">El Nuevo Juguete</h3>
+            <p>2 Ago, 22:30, Plaza de España</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Familiar: La Banda de los Bichos</h3>
+            <p>3 Ago, 20:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Desgarcias</h3>
+            <p>8 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Tributo a Pereza con A Contracorriente + Lobonegro</h3>
+            <p>9 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">10 Vidas</h3>
+            <p>9 Ago, 22:30, Plaza de España</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Familiar: La Selva de las Emociones</h3>
+            <p>10 Ago, 20:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Kaminico</h3>
+            <p>22 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Festival Indie con Índica + Frágiles</h3>
+            <p>23 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">La Familia Benetón</h3>
+            <p>23 Ago, 22:30, Plaza de España</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Familiar: Pomps Arts</h3>
+            <p>24 Ago, 20:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Selekto & Susana Montaña</h3>
+            <p>29 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item music">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Noche: Derby Motoreta's Burrito Kachimba + Rifftia</h3>
+            <p>30 Ago, 22:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item cinema">
+            <h3 class="text-lg font-bold">Buffalo Kids</h3>
+            <p>30 Ago, 22:30, Plaza de España</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+          <article class="event-item family">
+            <h3 class="text-lg font-bold">Los Veranos en La Pollina. Edición Familiar: La Banda Mocosa</h3>
+            <p>31 Ago, 20:00, Centro Municipal La Pollina</p>
+            <p>Todos los públicos, entrada libre hasta completar aforo</p>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const pagesContainer = document.getElementById('pagesContainer');
+      const indexButton = document.getElementById('indexButton');
+
+      function scrollPage(direction) {
+        pagesContainer.scrollBy({ left: window.innerWidth * direction, behavior: 'smooth' });
+      }
+
+      function showEventPage(month) {
+        const eventPage = document.getElementById(`eventPage${month.charAt(0).toUpperCase() + month.slice(1)}`);
+        if (eventPage) {
+          eventPage.classList.add('active');
+          eventPage.focus();
+          indexButton.setAttribute('aria-hidden', 'false');
+        }
+      }
+
+      function closeEventPage() {
+        document.querySelectorAll('.event-page').forEach(page => page.classList.remove('active'));
+        pagesContainer.focus();
+      }
+
+      function goToIndex() {
+        document.getElementById('page2').scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+      }
+
+      function handleSmoothScroll(e) {
+        e.preventDefault();
+        const targetId = e.currentTarget.getAttribute('href').substring(1);
+        const targetPage = document.getElementById(targetId);
+        if (targetPage) {
+          targetPage.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+        }
+      }
+
+      function updateIndexButtonVisibility() {
+        const scrollPosition = pagesContainer.scrollLeft;
+        const pageWidth = window.innerWidth;
+        const currentPage = Math.round(scrollPosition / pageWidth);
+        indexButton.setAttribute('aria-hidden', currentPage === 1 ? 'true' : 'false');
+      }
+
+      // Event listeners
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', handleSmoothScroll);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') scrollPage(-1);
+        if (e.key === 'ArrowRight') scrollPage(1);
+        if (e.key === 'Escape') closeEventPage();
+      });
+
+      pagesContainer.addEventListener('scroll', () => {
+  updateIndexButtonVisibility();
+  updateArrowVisibility(); // <-- ¡añade esto!
+}, { passive: true });
+
+
+      // Preload images
+      const images = [
+        'https://i.postimg.cc/d19g9YxW/Piscina-municipal.jpg',
+        'https://i.postimg.cc/cL4jd26Y/Presidencia-modernizacion-gobierno-abierto-bien.jpg',
+        'https://i.postimg.cc/QxS4YmSM/transparencia-municipal.jpg',
+        'https://i.postimg.cc/Z5zz1nyt/transparencia-municipal-ayuntamiento.jpg',
+        'https://i.postimg.cc/3xvJ7tNK/francisco-javier-ayala-ortega-1.jpg',
+        'https://i.postimg.cc/bJsqCg7c/12-CRISTINA-MORA-3-M4-A9744.jpg',
+        'https://i.postimg.cc/yNbxHKkk/El-Ayuntamiento-de-Fuenlabrada-pionero-en-aplicar-tecnolog-a-geoespacial-e-inteligencia-artificial-e.jpg',
+        'https://i.postimg.cc/rySrT6jp/pacorosco-httpss-mj-run-IYqr-BFvnehk-Nighttime-aerial-view-of-a-c-25e886bd-02d1-463b-8d68-8fecf4f1f36f.png',
+        'https://i.postimg.cc/C5QpZMpq/EXPO-TESOROS-DE-EGIPTO-002.jpg',
+        'https://i.postimg.cc/hGBWQ36p/Fermi-n-Cacho-Foto-2.jpg',
+        'https://i.postimg.cc/Zn1DtWhV/20241217-Proyecto-Pla-Yinn-1.jpg',
+        'https://i.postimg.cc/YCXDMDkv/1-Fiesta-Mayor-2023.jpg',
+        'https://i.postimg.cc/85rrjc62/pacorosco-open-air-summer-cinema-ar-9151-raw-v-5-1-cc71c247-bf1d-4302-a366-d4d8414755d4-3.png',
+        'https://i.postimg.cc/66ZTh1Wd/logo-Fuenlabrada.png'
+      ];
+      images.forEach(src => {
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = src;
+        document.head.appendChild(link);
+      });
+
+      // Initial check for button visibility
+      updateIndexButtonVisibility();
+
+function updateArrowVisibility() {
+  const scrollPosition = pagesContainer.scrollLeft;
+  const pageWidth = window.innerWidth;
+  const totalPages = pagesContainer.children.length;
+  const currentPage = Math.round(scrollPosition / pageWidth);
+
+  // Mostrar u ocultar flechas según la página
+  const leftArrow = document.getElementById('arrowLeft');
+  const rightArrow = document.getElementById('arrowRight');
+
+  if (leftArrow) leftArrow.style.display = currentPage === 0 ? 'none' : 'flex';
+  if (rightArrow) rightArrow.style.display = currentPage === totalPages - 1 ? 'none' : 'flex';
+}
+
+updateArrowVisibility();
+
+
+    </script>
+</body>
+</html>
